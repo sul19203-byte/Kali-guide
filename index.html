@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>دليل كالي لينكس</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--tx:#14181f;--mut:#5c6675;--ac:#2563eb;--bd:#dde1e8;--code:#0f172a;--codetx:#7dd3fc;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1116;--card:#171b22;--tx:#e8ebf0;--mut:#9aa4b2;--ac:#60a5fa;--bd:#2a313c;--code:#05080d;--codetx:#7dd3fc}}
+:root[data-theme="dark"]{--bg:#0e1116;--card:#171b22;--tx:#e8ebf0;--mut:#9aa4b2;--ac:#60a5fa;--bd:#2a313c;--code:#05080d;--codetx:#7dd3fc}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;line-height:1.6}
+header{padding:16px 14px 8px;max-width:720px;margin:auto}
+h1{font-size:20px;margin:0 0 4px}
+.sub{color:var(--mut);font-size:13px;margin:0 0 10px}
+.warn{background:var(--card);border:1px solid var(--bd);border-right:4px solid #d97706;border-radius:10px;padding:8px 12px;font-size:13px;color:var(--mut);margin-bottom:10px}
+input{width:100%;padding:11px 14px;border-radius:10px;border:1px solid var(--bd);background:var(--card);color:var(--tx);font-size:16px;font-family:inherit}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:10px 0 4px;-webkit-overflow-scrolling:touch}
+.chip{flex:none;border:1px solid var(--bd);background:var(--card);color:var(--tx);padding:6px 12px;border-radius:999px;font-size:13px;font-family:inherit;cursor:pointer}
+.chip.on{background:var(--ac);border-color:var(--ac);color:#fff}
+main{max-width:720px;margin:auto;padding:4px 14px 40px}
+.item{background:var(--card);border:1px solid var(--bd);border-radius:12px;margin:8px 0;overflow:hidden}
+.top{width:100%;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 14px;background:none;border:0;color:var(--tx);font-family:inherit;font-size:15px;text-align:right;cursor:pointer}
+.nm{font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:700;color:var(--ac);direction:ltr}
+.ds{color:var(--mut);font-size:13px;flex:1}
+.body{display:none;padding:0 14px 14px}
+.item.open .body{display:block}
+.body p{margin:0 0 8px;font-size:14px}
+.cmd{position:relative;background:var(--code);color:var(--codetx);border-radius:8px;padding:10px 12px;margin:6px 0;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;direction:ltr;text-align:left;overflow-x:auto;white-space:pre}
+.cp{position:sticky;float:right;right:0;top:0;border:0;background:#334155;color:#fff;border-radius:6px;font-size:11px;padding:2px 8px;cursor:pointer;font-family:inherit}
+.note{font-size:12px;color:var(--mut);margin:2px 0 8px}
+.fl{width:100%;border-collapse:collapse;margin:8px 0;font-size:13px}.fl td{border-top:1px solid var(--bd);padding:5px 6px;vertical-align:top}.fl td:first-child{font-family:ui-monospace,Menlo,Consolas,monospace;color:var(--ac);direction:ltr;text-align:left;white-space:nowrap;width:1%}.empty{text-align:center;color:var(--mut);padding:30px 0}
+</style>
+</head>
+<body>
+<header>
+<h1>🐉 دليل كالي لينكس</h1>
+<p class="sub">أهم الأدوات والأوامر مع شرح بسيط ومثال لكل واحد</p>
+<div class="warn">⚠️ استخدم الأدوات دي على أجهزتك أو في معمل تجارب فقط، أو بإذن صريح من صاحب الجهاز أو الشبكة.</div>
+<input id="q" type="search" placeholder="ابحث عن أداة أو أمر…" autocomplete="off">
+<div class="chips" id="chips"></div>
+</header>
+<main id="list"></main>
+<script>
+var D=[
+["أوامر أساسية","ls","عرض الملفات والمجلدات","ls -la","-l تفاصيل، -a تشمل الملفات المخفية"],
+["أوامر أساسية","cd","التنقل بين المجلدات","cd /home/kali/Desktop","cd .. للرجوع خطوة، cd ~ للمجلد الرئيسي"],
+["أوامر أساسية","pwd","يعرض مكانك الحالي","pwd",""],
+["أوامر أساسية","cp / mv / rm","نسخ ونقل وحذف الملفات","cp a.txt b.txt\nmv a.txt /tmp/\nrm -r folder/","rm بيحذف نهائيًا من غير سلة محذوفات، فكر قبل ما تنفذ"],
+["أوامر أساسية","mkdir / touch","إنشاء مجلد أو ملف فاضي","mkdir tools\ntouch notes.txt",""],
+["أوامر أساسية","cat / less","عرض محتوى الملف","cat file.txt\nless bigfile.log","في less اضغط q للخروج"],
+["أوامر أساسية","grep","البحث عن نص داخل ملفات","grep -rin \"password\" /var/log/","-r داخل المجلدات، -i تجاهل حالة الحروف، -n رقم السطر"],
+["أوامر أساسية","find","البحث عن ملفات بالاسم أو النوع","find / -name \"*.conf\" 2>/dev/null",""],
+["أوامر أساسية","chmod / chown","تغيير صلاحيات الملف ومالكه","chmod +x script.sh\nchmod 640 file\nsudo chown kali:kali file",""],
+["أوامر أساسية","sudo","تنفيذ أمر بصلاحيات الروت","sudo apt update",""],
+["أوامر أساسية","apt","تثبيت وتحديث البرامج","sudo apt update && sudo apt upgrade\nsudo apt install nmap\napt search wireshark",""],
+["أوامر أساسية","ps / top / kill","مراقبة العمليات وإنهائها","ps aux\ntop\nkill -9 1234",""],
+["أوامر أساسية","man / --help","كتيّب أي أمر، أهم عادة تتعلمها","man nmap\nnmap --help","اضغط / للبحث داخل man"],
+["أوامر أساسية","pipe و redirect","ربط الأوامر وحفظ الناتج","ls | grep txt\necho hi > a.txt\necho more >> a.txt","> بيكتب فوق الملف، >> بيضيف في آخره"],
+["الشبكات","ip","عرض إعدادات الشبكة وعنوان IP","ip a\nip route","بديل ifconfig القديم"],
+["الشبكات","ping","اختبار الاتصال بجهاز","ping -c 4 8.8.8.8",""],
+["الشبكات","traceroute","تتبع المسار لحد الهدف","traceroute google.com",""],
+["الشبكات","ss / netstat","عرض المنافذ المفتوحة والاتصالات على جهازك","ss -tulpn",""],
+["الشبكات","netcat (nc)","أداة بسيطة للاتصال بمنافذ وتبادل بيانات","nc -lvnp 4444\nnc 192.168.1.10 80","مفيدة جدًا في التعلم وفهم الشبكات"],
+["الشبكات","tcpdump","التقاط الحزم من سطر الأوامر","sudo tcpdump -i eth0 port 80 -c 20",""],
+["الشبكات","Wireshark","برنامج رسومي لتحليل حركة الشبكة","wireshark","فلتر شائع: http أو ip.addr == 192.168.1.5"],
+["الشبكات","curl / wget","طلبات HTTP وتحميل الملفات","curl -I https://example.com\nwget https://example.com/file.zip",""],
+["جمع المعلومات","nmap","أشهر أداة لفحص الأجهزة والمنافذ والخدمات","nmap 192.168.1.0/24\nnmap -sV -p 1-1000 192.168.1.10\nnmap -A scanme.nmap.org","scanme.nmap.org هدف مسموح للتجربة"],
+["جمع المعلومات","whois","بيانات تسجيل الدومين","whois example.com",""],
+["جمع المعلومات","dig / nslookup","استعلامات DNS","dig example.com ANY\ndig +short MX example.com",""],
+["جمع المعلومات","theHarvester","جمع إيميلات ودومينات من مصادر عامة","theHarvester -d example.com -b duckduckgo",""],
+["جمع المعلومات","Maltego","رسم علاقات بين المعلومات (واجهة رسومية)","maltego",""],
+["جمع المعلومات","dnsrecon","فحص سجلات DNS للدومين","dnsrecon -d example.com",""],
+["الويب","nikto","فحص سيرفر ويب بحثًا عن إعدادات ضعيفة معروفة","nikto -h http://localhost",""],
+["الويب","gobuster","اكتشاف مجلدات وملفات مخفية في موقع","gobuster dir -u http://localhost -w /usr/share/wordlists/dirb/common.txt",""],
+["الويب","sqlmap","اختبار ثغرات SQL injection تلقائيًا","sqlmap -u \"http://localhost/page.php?id=1\" --batch","جربها على DVWA أو معمل خاص بيك"],
+["الويب","Burp Suite","وسيط بين المتصفح والموقع لتحليل الطلبات وتعديلها","burpsuite","النسخة المجانية Community كفاية للتعلم"],
+["الويب","wpscan","فحص مواقع ووردبريس","wpscan --url http://localhost/wp",""],
+["الويب","whatweb","معرفة التقنيات اللي بيستخدمها الموقع","whatweb example.com",""],
+["كلمات المرور","john (John the Ripper)","كسر هاشات كلمات المرور بقائمة كلمات","john --wordlist=/usr/share/wordlists/rockyou.txt hashes.txt\njohn --show hashes.txt","rockyou.txt قد تحتاج تفك ضغطها: sudo gunzip rockyou.txt.gz"],
+["كلمات المرور","hashcat","كسر الهاشات بسرعة باستخدام كرت الشاشة","hashcat -m 0 -a 0 hash.txt rockyou.txt","-m نوع الهاش (0 = MD5)"],
+["كلمات المرور","hydra","اختبار قوة كلمات المرور على خدمات الشبكة","hydra -l admin -P pass.txt ssh://192.168.1.10","على أجهزتك أنت فقط"],
+["كلمات المرور","hash-identifier","معرفة نوع الهاش","hash-identifier",""],
+["كلمات المرور","crunch","توليد قوائم كلمات مخصصة","crunch 4 6 abc123 -o list.txt",""],
+["اللاسلكي","airmon-ng","تفعيل وضع المراقبة على كرت الواي فاي","sudo airmon-ng start wlan0","محتاج كرت يدعم monitor mode"],
+["اللاسلكي","airodump-ng","عرض الشبكات اللاسلكية القريبة","sudo airodump-ng wlan0mon",""],
+["اللاسلكي","aircrack-ng","اختبار قوة كلمة سر شبكتك أنت","aircrack-ng -w rockyou.txt capture.cap","على شبكتك الخاصة فقط"],
+["الاستغلال","Metasploit","إطار عمل ضخم لاختبار الاختراق والثغرات","msfconsole\nsearch type:exploit smb\nuse 0\nshow options","جربه على Metasploitable في جهاز افتراضي"],
+["الاستغلال","searchsploit","البحث في قاعدة بيانات Exploit-DB محليًا","searchsploit apache 2.4",""],
+["الاستغلال","msfvenom","توليد payloads لأغراض المعمل","msfvenom -l payloads | head",""],
+["التحليل الجنائي","strings","استخراج النصوص المقروءة من أي ملف","strings file.bin | less",""],
+["التحليل الجنائي","file","معرفة النوع الحقيقي للملف","file mystery.dat",""],
+["التحليل الجنائي","binwalk","فحص الملفات بحثًا عن بيانات مدفونة","binwalk firmware.bin",""],
+["التحليل الجنائي","exiftool","قراءة البيانات الوصفية للصور والملفات","exiftool photo.jpg",""],
+["التحليل الجنائي","Autopsy","منصة رسومية لتحليل أقراص وأدلة رقمية","autopsy",""],
+["التحليل الجنائي","xxd / hexdump","عرض محتوى الملف بصيغة Hex","xxd file.bin | head",""]
+];
+var F={
+"ls":[["-l","عرض تفصيلي: الصلاحيات والحجم والتاريخ"],["-a","يشمل الملفات المخفية (اللي أولها نقطة)"],["-h","أحجام مقروءة (KB, MB) مع -l"],["-t","ترتيب حسب آخر تعديل"],["-R","يعرض محتوى المجلدات الفرعية"]],
+"grep":[["-r","بحث داخل المجلدات كلها"],["-i","تجاهل حالة الحروف"],["-n","يظهر رقم السطر"],["-v","عكس البحث: السطور اللي مفيهاش النص"],["-c","عدد السطور المطابقة فقط"],["-E","تعبيرات نمطية موسعة (regex)"]],
+"find":[["-name","بالاسم (يدعم *)"],["-type f/d","ملفات أو مجلدات"],["-size +10M","أكبر من 10 ميجا"],["-mtime -1","اتعدل في آخر يوم"],["-perm -4000","ملفات SUID"]],
+"chmod / chown":[["u / g / o","المالك / المجموعة / الباقي"],["+r +w +x","إضافة قراءة / كتابة / تنفيذ"],["755","المالك كل شيء، والباقي قراءة وتنفيذ"],["644","المالك قراءة وكتابة، والباقي قراءة"],["-R","تطبيق على المجلد وكل اللي جواه"]],
+"cp / mv / rm":[["-r","للمجلدات (نسخ أو حذف)"],["-i","يسأل قبل الكتابة فوق ملف أو الحذف"],["-v","يعرض اللي بيحصل"],["-f","بدون أسئلة (خطر مع rm)"]],
+"ps / top / kill":[["ps aux","كل العمليات مع المستخدم والاستهلاك"],["top","مراقبة حية، q للخروج"],["kill PID","إنهاء عادي"],["kill -9 PID","إنهاء إجباري"],["pkill name","إنهاء بالاسم"]],
+"man / --help":[["q","خروج"],["/كلمة","بحث، n للتالي و N للسابق"],["Space / b","صفحة للأمام / للخلف"],["man -k كلمة","بحث في الكتيّبات عن أمر مناسب"]],
+"apt":[["update","تحديث قائمة الحزم"],["upgrade","ترقية الحزم المثبتة"],["install","تثبيت برنامج"],["remove / purge","حذف البرنامج / مع إعداداته"],["search","بحث عن حزمة"]],
+"ping":[["-c N","عدد المحاولات"],["-i N","الفاصل بين المحاولات بالثواني"],["-s N","حجم الحزمة"]],
+"ip":[["ip a","عناوين الواجهات"],["ip r","جدول التوجيه"],["ip link set eth0 up","تشغيل واجهة"]],
+"ss / netstat":[["-t / -u","TCP / UDP"],["-l","المنافذ المستمعة"],["-p","العملية صاحبة المنفذ"],["-n","أرقام بدل أسماء"]],
+"netcat (nc)":[["-l","وضع الاستماع"],["-v","تفاصيل أكتر"],["-n","بدون DNS"],["-p","رقم المنفذ"],["-z","فحص منفذ بدون إرسال بيانات"]],
+"tcpdump":[["-i","الواجهة"],["-c N","عدد الحزم"],["-w file","حفظ في ملف يفتح في Wireshark"],["-nn","بدون تحويل أسماء"],["port 80","فلتر على منفذ"]],
+"curl / wget":[["curl -I","الهيدر فقط"],["curl -L","اتبع التحويلات"],["curl -o","حفظ في ملف"],["curl -X POST -d","طلب POST مع بيانات"],["wget -c","استكمال تحميل متوقف"]],
+"dig / nslookup":[["+short","نتيجة مختصرة"],["MX / TXT / NS","نوع السجل"],["@8.8.8.8","سيرفر DNS محدد"]],
+"nmap":[["-sn","اكتشاف الأجهزة بدون فحص منافذ"],["-sS","فحص SYN (محتاج روت)"],["-sV","معرفة إصدار الخدمة"],["-O","تخمين نظام التشغيل"],["-p","المنافذ: -p 80,443 أو -p-"],["-A","فحص شامل"],["-T4","سرعة أعلى"],["-oN file","حفظ النتيجة"],["--script","سكربتات NSE مثل vuln"]],
+"nikto":[["-h","الهدف"],["-p","المنفذ"],["-o file","حفظ التقرير"]],
+"gobuster":[["dir","وضع المجلدات"],["-u","الرابط"],["-w","قائمة الكلمات"],["-x php,txt","امتدادات إضافية"],["-t N","عدد الخيوط"]],
+"sqlmap":[["-u","الرابط"],["--dbs","عرض قواعد البيانات"],["-D db --tables","جداول قاعدة معينة"],["--batch","إجابات افتراضية تلقائية"],["--level / --risk","عمق الفحص وخطورته"]],
+"john (John the Ripper)":[["--wordlist","قائمة كلمات"],["--show","عرض الهاشات المكسورة"],["--format=","نوع الهاش مثل raw-md5"],["--rules","تعديلات تلقائية على الكلمات"]],
+"hashcat":[["-m","نوع الهاش (0 = MD5، 1000 = NTLM)"],["-a 0","هجوم قائمة كلمات"],["-a 3","هجوم Brute-force بقناع"],["--show","عرض المكسور"]],
+"hydra":[["-l / -L","مستخدم / ملف مستخدمين"],["-p / -P","كلمة / ملف كلمات"],["-t N","عدد الاتصالات المتوازية"],["-V","عرض كل محاولة"]],
+"Metasploit":[["search","بحث عن موديول"],["use","اختيار موديول"],["show options","الإعدادات المطلوبة"],["set RHOSTS","تحديد الهدف"],["run / exploit","تنفيذ"],["back","رجوع"]],
+"cd":[["cd ..","رجوع مجلد واحد"],["cd ~","المجلد الرئيسي"],["cd -","آخر مجلد كنت فيه"],["cd /","جذر النظام"]],
+"pwd":[["-P","المسار الحقيقي بدون الروابط"]],
+"mkdir / touch":[["mkdir -p a/b/c","ينشئ المسار كله مرة واحدة"],["touch file","ينشئ ملف فاضي أو يحدّث وقته"]],
+"cat / less":[["cat -n","ترقيم السطور"],["less: q","خروج"],["less: /كلمة","بحث داخل الملف"],["tail -f","متابعة ملف بيتحدث (زي اللوج)"]],
+"sudo":[["sudo -i","شل روت كامل"],["sudo -u user","تنفيذ كمستخدم آخر"],["sudo !!","إعادة آخر أمر بصلاحيات روت"]],
+"pipe و redirect":[["|","ناتج أمر يدخل في اللي بعده"],[">","كتابة فوق الملف"],[">>","إضافة في آخر الملف"],["2>/dev/null","إخفاء رسائل الأخطاء"],["&&","نفذ التاني لو الأول نجح"]],
+"traceroute":[["-n","بدون تحويل أسماء (أسرع)"],["-m N","أقصى عدد قفزات"]],
+"whois":[["whois domain","بيانات التسجيل والتواريخ"],["whois IP","مزود الخدمة للعنوان"]],
+"theHarvester":[["-d","الدومين"],["-b","المصدر مثل duckduckgo"],["-l N","حد أقصى للنتائج"]],
+"Maltego":[["Entity","عنصر مثل دومين أو إيميل"],["Transform","عملية تجمع معلومات عن العنصر"],["Graph","رسم العلاقات بين العناصر"]],
+"dnsrecon":[["-d","الدومين"],["-t std","فحص قياسي"],["-t axfr","اختبار نقل المنطقة"]],
+"Wireshark":[["http","فلتر بروتوكول"],["ip.addr == x","فلتر عنوان"],["tcp.port == 80","فلتر منفذ"],["Follow TCP Stream","عرض المحادثة كاملة"]],
+"whatweb":[["-v","تفاصيل أكتر"],["-a 3","فحص أعمق"]],
+"Burp Suite":[["Proxy","اعتراض الطلبات والردود"],["Repeater","إعادة إرسال طلب بعد تعديله"],["Intruder","تجربة قيم كتير في مكان واحد"],["Decoder","فك وترميز البيانات"]],
+"wpscan":[["--url","الموقع"],["-e u","استخراج المستخدمين"],["-e vp","الإضافات المعرضة للثغرات"]],
+"hash-identifier":[["تشغيل","الصق الهاش وهيقولك الأنواع المحتملة"]],
+"crunch":[["min max","أقل وأكبر طول"],["charset","الحروف المستخدمة"],["-o","ملف الإخراج"]],
+"airmon-ng":[["start wlan0","تفعيل وضع المراقبة"],["stop wlan0mon","إيقافه"],["check kill","إيقاف العمليات المعطلة"]],
+"airodump-ng":[["--bssid","شبكة محددة"],["-c","رقم القناة"],["-w","حفظ الالتقاط في ملف"]],
+"aircrack-ng":[["-w","قائمة كلمات"],["-b","BSSID للشبكة"]],
+"searchsploit":[["-m ID","نسخ الاستغلال للمجلد الحالي"],["-x ID","عرض محتواه"],["-u","تحديث القاعدة"]],
+"msfvenom":[["-l payloads","عرض الأنواع"],["-p","اختيار payload"],["-f","صيغة الإخراج"],["-o","ملف الإخراج"]],
+"strings":[["-n N","أقل طول للنص"],["-e l","نص يونيكود 16 بت"]],
+"file":[["-i","نوع MIME"],["-b","من غير اسم الملف"]],
+"binwalk":[["-e","استخراج الملفات المدفونة"],["-M","استخراج متكرر"],["-E","قياس العشوائية (entropy)"]],
+"exiftool":[["-all=","مسح كل البيانات الوصفية"],["-gps:all","بيانات الموقع الجغرافي"]],
+"Autopsy":[["Add Data Source","إضافة قرص أو صورة"],["Keyword Search","بحث نصي"],["Timeline","جدول زمني للأحداث"]],
+"xxd / hexdump":[["-l N","أول N بايت"],["-s N","ابدأ من إزاحة N"],["-r","عكس: من Hex إلى ملف"]]
+};
+var cats=["الكل"].concat(D.map(function(x){return x[0]}).filter(function(v,i,a){return a.indexOf(v)===i}));
+var cur="الكل",qEl=document.getElementById("q"),L=document.getElementById("list"),C=document.getElementById("chips");
+function esc(s){return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}
+function chips(){C.innerHTML="";cats.forEach(function(c){var b=document.createElement("button");b.className="chip"+(c===cur?" on":"");b.textContent=c;b.onclick=function(){cur=c;chips();render()};C.appendChild(b)})}
+function render(){
+ var t=qEl.value.trim().toLowerCase(),n=0;L.innerHTML="";
+ D.forEach(function(x){
+  if(cur!=="الكل"&&x[0]!==cur)return;
+  if(t&&(x[1]+x[2]+x[3]).toLowerCase().indexOf(t)<0)return;
+  n++;
+  var d=document.createElement("div");d.className="item";
+  var h='<button class="top"><span class="nm">'+esc(x[1])+'</span><span class="ds">'+esc(x[2])+'</span></button><div class="body">';
+  x[3].split("\n").forEach(function(c){h+='<div class="cmd"><button class="cp">نسخ</button>'+esc(c)+'</div>'});
+  var f=F[x[1]];if(f)h+='<p class="note">الخيارات المهمة:</p><table class="fl">'+f.map(function(r){return '<tr><td>'+esc(r[0])+'</td><td>'+esc(r[1])+'</td></tr>'}).join('')+'</table>';
+  if(x[4])h+='<p class="note">💡 '+esc(x[4])+'</p>';
+  h+='</div>';d.innerHTML=h;
+  d.querySelector(".top").onclick=function(){d.classList.toggle("open")};
+  d.querySelectorAll(".cp").forEach(function(b){b.onclick=function(e){
+   var txt=b.parentNode.textContent.replace(/^نسخ/,"");
+   try{navigator.clipboard.writeText(txt)}catch(err){}
+   b.textContent="تم ✓";setTimeout(function(){b.textContent="نسخ"},1200)}});
+  L.appendChild(d)});
+ if(!n)L.innerHTML='<div class="empty">مفيش نتائج</div>';
+}
+qEl.oninput=render;chips();render();
+</script>
+</body>
+</html>
