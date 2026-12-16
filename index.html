@@ -95,7 +95,24 @@ var D=[
 ["التحليل الجنائي","binwalk","فحص الملفات بحثًا عن بيانات مدفونة","binwalk firmware.bin",""],
 ["التحليل الجنائي","exiftool","قراءة البيانات الوصفية للصور والملفات","exiftool photo.jpg",""],
 ["التحليل الجنائي","Autopsy","منصة رسومية لتحليل أقراص وأدلة رقمية","autopsy",""],
-["التحليل الجنائي","xxd / hexdump","عرض محتوى الملف بصيغة Hex","xxd file.bin | head",""]
+["التحليل الجنائي","xxd / hexdump","عرض محتوى الملف بصيغة Hex","xxd file.bin | head",""],
+["أدوات أحدث","CrackMapExec (CME / NetExec)","فحص واختبار شبكات ويندوز وActive Directory بسرعة","crackmapexec smb 192.168.1.0/24\ncrackmapexec smb 192.168.1.10 -u admin -p pass123","النسخة الجديدة اسمها netexec (nxc)"],
+["أدوات أحدث","Impacket","مجموعة سكربتات بايثون للتعامل مع بروتوكولات ويندوز","impacket-psexec admin:pass@192.168.1.10\nimpacket-secretsdump admin:pass@192.168.1.10","مكتبة شهيرة جدًا في اختبار Active Directory"],
+["أدوات أحدث","BloodHound","رسم علاقات الصلاحيات داخل Active Directory لإيجاد مسارات هجوم","bloodhound-python -u user -p pass -d domain.local -c All","بيحتاج Neo4j شغال عشان يعرض الرسم"],
+["أدوات أحدث","Responder","انتحال خدمات الشبكة لالتقاط بيانات اعتماد ويندوز","sudo responder -I eth0","على شبكتك الخاصة فقط"],
+["أدوات أحدث","Ghidra","عكس هندسة البرامج (reverse engineering) بواجهة رسومية من NSA","ghidra","بديل مجاني لـ IDA Pro"],
+["أدوات أحدث","Spiderfoot","أتمتة جمع المعلومات (OSINT) من عشرات المصادر دفعة واحدة","spiderfoot -l 127.0.0.1:5001","بيفتح واجهة ويب على المتصفح"],
+["أدوات أحدث","ffuf","أداة Fuzzing سريعة للمجلدات والباراميترات، أحدث من gobuster لكثيرين","ffuf -u http://localhost/FUZZ -w wordlist.txt",""],
+["أدوات أحدث","Nuclei","فحص الثغرات المعروفة بقوالب جاهزة ومحدثة باستمرار","nuclei -u http://localhost -t cves/","قوالبه بتتحدث يوميًا من مجتمع ضخم"],
+["Termux","pkg / apt","تثبيت وتحديث البرامج داخل Termux","pkg update && pkg upgrade\npkg install nmap","pkg واجهة أبسط فوق apt، الاتنين شغالين"],
+["Termux","termux-setup-storage","إعطاء Termux صلاحية الوصول لملفات الموبايل","termux-setup-storage","لازم مرة واحدة بعد التثبيت"],
+["Termux","nmap","فحص الشبكات شغال عادي جوه Termux","pkg install nmap\nnmap -sV 192.168.1.1","فحص SYN -sS محتاج صلاحيات روت مش متاحة غالبًا"],
+["Termux","hydra","اختبار كلمات المرور على خدمات زي ssh وftp","pkg install hydra\nhydra -l root -P pass.txt ssh://192.168.1.10",""],
+["Termux","sqlmap","فحص ثغرات SQL injection، شغال كامل لأنه بايثون","pkg install python\npkg install git\ngit clone https://github.com/sqlmapproject/sqlmap\npython sqlmap/sqlmap.py -u \"http://target/page?id=1\"",""],
+["Termux","Metasploit","إطار الاستغلال الشهير، محتاج تثبيت خاص على Termux","pkg install unstable-repo\npkg install metasploit\nmsfconsole","بطيء وبياخد مساحة كبيرة، أفضل حل تثبيت سكربت msfinstall الجاهز"],
+["Termux","proot-distro","تشغيل توزيعة كالي كاملة جوه Termux بدون روت","pkg install proot-distro\nproot-distro install kali-nethunter\nproot-distro login kali-nethunter","أقرب حاجة لكالي حقيقي على الموبايل"],
+["Termux","openssh","الاتصال بأجهزة بعيدة أو تشغيل سيرفر SSH على الموبايل","pkg install openssh\nsshd\nssh user@192.168.1.5",""],
+["Termux","termux-api","التحكم في كاميرا وGPS وحساسات الموبايل من سطر الأوامر","pkg install termux-api\ntermux-location\ntermux-camera-photo -o pic.jpg","يحتاج تطبيق Termux:API من نفس المصدر"]
 ];
 var F={
 "ls":[["-l","عرض تفصيلي: الصلاحيات والحجم والتاريخ"],["-a","يشمل الملفات المخفية (اللي أولها نقطة)"],["-h","أحجام مقروءة (KB, MB) مع -l"],["-t","ترتيب حسب آخر تعديل"],["-R","يعرض محتوى المجلدات الفرعية"]],
@@ -148,7 +165,15 @@ var F={
 "binwalk":[["-e","استخراج الملفات المدفونة"],["-M","استخراج متكرر"],["-E","قياس العشوائية (entropy)"]],
 "exiftool":[["-all=","مسح كل البيانات الوصفية"],["-gps:all","بيانات الموقع الجغرافي"]],
 "Autopsy":[["Add Data Source","إضافة قرص أو صورة"],["Keyword Search","بحث نصي"],["Timeline","جدول زمني للأحداث"]],
-"xxd / hexdump":[["-l N","أول N بايت"],["-s N","ابدأ من إزاحة N"],["-r","عكس: من Hex إلى ملف"]]
+"xxd / hexdump":[["-l N","أول N بايت"],["-s N","ابدأ من إزاحة N"],["-r","عكس: من Hex إلى ملف"]],
+"CrackMapExec (CME / NetExec)":[["smb","البروتوكول المستهدف"],["-u / -p","مستخدم / كلمة سر"],["--shares","عرض المجلدات المشتركة"],["-x","تنفيذ أمر على الأجهزة"]],
+"Impacket":[["secretsdump","استخراج هاشات كلمات السر"],["psexec","تنفيذ أوامر عن بعد"],["wmiexec","تنفيذ عن بعد عبر WMI"]],
+"BloodHound":[["-c All","جمع كل أنواع البيانات"],["-d","اسم الدومين"],["SharpHound","النسخة المكافئة لويندوز"]],
+"Responder":[["-I","الواجهة"],["-w","تفعيل وضع WPAD"],["-f","بصمة على الطلبات"]],
+"ffuf":[["-u","الرابط مع FUZZ مكان التجريب"],["-w","قائمة الكلمات"],["-mc","فلتر حسب كود HTTP"],["-t","عدد الخيوط"]],
+"Nuclei":[["-u","الهدف"],["-t","مسار القوالب"],["-severity","فلترة حسب خطورة الثغرة"],["-update-templates","تحديث القوالب"]],
+"proot-distro":[["install","تثبيت توزيعة"],["login","الدخول على التوزيعة"],["list","عرض التوزيعات المتاحة"],["remove","حذف توزيعة"]],
+"termux-api":[["termux-location","موقع GPS الحالي"],["termux-camera-photo","التقاط صورة"],["termux-battery-status","حالة البطارية"],["termux-clipboard-get","قراءة الحافظة"]]
 };
 var cats=["الكل"].concat(D.map(function(x){return x[0]}).filter(function(v,i,a){return a.indexOf(v)===i}));
 var cur="الكل",qEl=document.getElementById("q"),L=document.getElementById("list"),C=document.getElementById("chips");
