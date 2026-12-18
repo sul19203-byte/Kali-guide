@@ -32,6 +32,18 @@ main{max-width:720px;margin:auto;padding:4px 14px 40px}
 .cp{position:sticky;float:right;right:0;top:0;border:0;background:#334155;color:#fff;border-radius:6px;font-size:11px;padding:2px 8px;cursor:pointer;font-family:inherit}
 .note{font-size:12px;color:var(--mut);margin:2px 0 8px}
 .fl{width:100%;border-collapse:collapse;margin:8px 0;font-size:13px}.fl td{border-top:1px solid var(--bd);padding:5px 6px;vertical-align:top}.fl td:first-child{font-family:ui-monospace,Menlo,Consolas,monospace;color:var(--ac);direction:ltr;text-align:left;white-space:nowrap;width:1%}.empty{text-align:center;color:var(--mut);padding:30px 0}
+.addbtn{width:100%;margin-top:8px;padding:10px;border-radius:10px;border:1px dashed var(--ac);background:none;color:var(--ac);font-family:inherit;font-size:14px;cursor:pointer}
+.panel{display:none;background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:12px;margin-top:8px}
+.panel.open{display:block}
+.panel label{display:block;font-size:12px;color:var(--mut);margin:8px 0 3px}
+.panel input,.panel textarea,.panel select{width:100%;padding:9px 11px;border-radius:8px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);font-size:14px;font-family:inherit}
+.panel textarea{min-height:60px;font-family:ui-monospace,Menlo,Consolas,monospace;direction:ltr;text-align:left;font-size:13px}
+.panel .row{display:flex;gap:8px;margin-top:10px}
+.panel .row button{flex:1;padding:10px;border-radius:8px;border:0;font-family:inherit;font-size:14px;cursor:pointer}
+.sv{background:var(--ac);color:#fff}
+.cn{background:var(--bd);color:var(--tx)}
+.badge{background:#16a34a22;color:#16a34a;font-size:11px;padding:2px 7px;border-radius:999px;margin-inline-start:6px}
+.del{border:0;background:none;color:#dc2626;font-size:12px;cursor:pointer;padding:4px 6px}
 </style>
 </head>
 <body>
@@ -41,6 +53,16 @@ main{max-width:720px;margin:auto;padding:4px 14px 40px}
 <div class="warn">⚠️ استخدم الأدوات دي على أجهزتك أو في معمل تجارب فقط، أو بإذن صريح من صاحب الجهاز أو الشبكة.</div>
 <input id="q" type="search" placeholder="ابحث عن أداة أو أمر…" autocomplete="off">
 <div class="chips" id="chips"></div>
+<button class="addbtn" id="addBtn">+ أضف أداتك</button>
+<div class="panel" id="panel">
+<label>اسم الأداة أو الأمر</label><input id="pName" placeholder="مثال: zphisher">
+<label>التصنيف</label><input id="pCat" list="catList" placeholder="اختار موجود أو اكتب جديد">
+<datalist id="catList"></datalist>
+<label>وصف قصير</label><input id="pDesc" placeholder="بتعمل إيه الأداة دي">
+<label>الأمر أو المثال (سطر لكل أمر)</label><textarea id="pCmd" placeholder="tool -h"></textarea>
+<label>ملاحظة (اختياري)</label><input id="pNote" placeholder="نصيحة أو تحذير">
+<div class="row"><button class="cn" id="pCancel">إلغاء</button><button class="sv" id="pSave">حفظ</button></div>
+</div>
 </header>
 <main id="list"></main>
 <script>
@@ -112,7 +134,21 @@ var D=[
 ["Termux","Metasploit","إطار الاستغلال الشهير، محتاج تثبيت خاص على Termux","pkg install unstable-repo\npkg install metasploit\nmsfconsole","بطيء وبياخد مساحة كبيرة، أفضل حل تثبيت سكربت msfinstall الجاهز"],
 ["Termux","proot-distro","تشغيل توزيعة كالي كاملة جوه Termux بدون روت","pkg install proot-distro\nproot-distro install kali-nethunter\nproot-distro login kali-nethunter","أقرب حاجة لكالي حقيقي على الموبايل"],
 ["Termux","openssh","الاتصال بأجهزة بعيدة أو تشغيل سيرفر SSH على الموبايل","pkg install openssh\nsshd\nssh user@192.168.1.5",""],
-["Termux","termux-api","التحكم في كاميرا وGPS وحساسات الموبايل من سطر الأوامر","pkg install termux-api\ntermux-location\ntermux-camera-photo -o pic.jpg","يحتاج تطبيق Termux:API من نفس المصدر"]
+["Termux","termux-api","التحكم في كاميرا وGPS وحساسات الموبايل من سطر الأوامر","pkg install termux-api\ntermux-location\ntermux-camera-photo -o pic.jpg","يحتاج تطبيق Termux:API من نفس المصدر"],
+["جمع المعلومات","Shodan","محرك بحث عن أجهزة وخدمات متصلة بالإنترنت","shodan init API_KEY\nshodan search apache country:EG","محتاج حساب ومفتاح API مجاني"],
+["جمع المعلومات","Recon-ng","إطار عمل لأتمتة جمع المعلومات بوحدات متعددة","recon-ng\nmarketplace install all\nworkspaces create test",""],
+["الويب","Burp Suite Extensions","إضافات شهيرة توسّع قدرات Burp","Autorize, Turbo Intruder, Logger++","تتثبت من BApp Store جوه البرنامج"],
+["الويب","XSStrike","كشف واستغلال ثغرات XSS تلقائيًا","python3 xsstrike.py -u \"http://target/page?q=test\"",""],
+["كلمات المرور","CeWL","توليد قائمة كلمات من محتوى موقع ويب","cewl http://target.com -m 5 -w wordlist.txt","-m أقل طول للكلمة"],
+["كلمات المرور","medusa","أداة تشبه hydra لاختبار كلمات السر على خدمات متعددة","medusa -h 192.168.1.10 -u admin -P pass.txt -M ssh",""],
+["اللاسلكي","wifite","أتمتة هجمات الواي فاي بخطوات تلقائية كاملة","sudo wifite","يجمع بين airodump وaircrack في أداة واحدة"],
+["اللاسلكي","Kismet","كشف الشبكات والأجهزة اللاسلكية ومراقبتها بشكل أوسع من airodump","kismet",""],
+["الاستغلال","BeEF","استغلال ثغرات المتصفح من خلال hook javascript","beef-xss","يفتح لوحة تحكم على المتصفح"],
+["الاستغلال","Covenant / Sliver","أطر عمل حديثة لـ C2 (Command and Control) بعد الاختراق","sliver","بديل حديث لأدوات C2 القديمة"],
+["التحليل الجنائي","Volatility","تحليل صور الذاكرة (RAM) لاستخراج أدلة رقمية","volatility -f memdump.raw imageinfo\nvolatility -f memdump.raw --profile=Win10x64 pslist",""],
+["التحليل الجنائي","Foremost","استرجاع الملفات المحذوفة من قرص أو صورة قرص","foremost -i disk.img -o output/",""],
+["الشبكات","Nmap Scripting Engine (NSE)","سكربتات جاهزة توسّع فحص nmap لاكتشاف ثغرات محددة","nmap --script vuln 192.168.1.10\nnmap --script http-title 192.168.1.10","آلاف السكربتات الجاهزة في /usr/share/nmap/scripts"],
+["الشبكات","Ettercap","هجمات man-in-the-middle وتحليل حركة الشبكة المحلية","sudo ettercap -T -i eth0 -M arp:remote /192.168.1.1// /192.168.1.10//","على شبكتك الخاصة فقط"]
 ];
 var F={
 "ls":[["-l","عرض تفصيلي: الصلاحيات والحجم والتاريخ"],["-a","يشمل الملفات المخفية (اللي أولها نقطة)"],["-h","أحجام مقروءة (KB, MB) مع -l"],["-t","ترتيب حسب آخر تعديل"],["-R","يعرض محتوى المجلدات الفرعية"]],
@@ -173,32 +209,79 @@ var F={
 "ffuf":[["-u","الرابط مع FUZZ مكان التجريب"],["-w","قائمة الكلمات"],["-mc","فلتر حسب كود HTTP"],["-t","عدد الخيوط"]],
 "Nuclei":[["-u","الهدف"],["-t","مسار القوالب"],["-severity","فلترة حسب خطورة الثغرة"],["-update-templates","تحديث القوالب"]],
 "proot-distro":[["install","تثبيت توزيعة"],["login","الدخول على التوزيعة"],["list","عرض التوزيعات المتاحة"],["remove","حذف توزيعة"]],
-"termux-api":[["termux-location","موقع GPS الحالي"],["termux-camera-photo","التقاط صورة"],["termux-battery-status","حالة البطارية"],["termux-clipboard-get","قراءة الحافظة"]]
+"termux-api":[["termux-location","موقع GPS الحالي"],["termux-camera-photo","التقاط صورة"],["termux-battery-status","حالة البطارية"],["termux-clipboard-get","قراءة الحافظة"]],
+"Shodan":[["init","تسجيل مفتاح API"],["search","بحث عن أجهزة"],["country:","فلترة حسب الدولة"],["host","تفاصيل جهاز بعنوانه"]],
+"Recon-ng":[["marketplace install","تثبيت وحدة"],["workspaces create","إنشاء مساحة عمل"],["modules load","تحميل وحدة"],["run","تشغيل الوحدة"]],
+"XSStrike":[["-u","الرابط الهدف"],["--crawl","زحف على الموقع كله"],["--blind","اختبار XSS الأعمى"]],
+"CeWL":[["-m","أقل طول للكلمة"],["-w","ملف الإخراج"],["-d","عمق الزحف في الموقع"]],
+"medusa":[["-h / -H","هدف / ملف أهداف"],["-u / -U","مستخدم / ملف مستخدمين"],["-P","ملف كلمات سر"],["-M","اسم البروتوكول"]],
+"wifite":[["wifite -i","تحديد الواجهة"],["--dict","قائمة كلمات مخصصة"],["--kill","إنهاء العمليات المتعارضة"]],
+"Kismet":[["kismet -c","تحديد الواجهة"],["GUI","واجهة ويب على localhost:2501"]],
+"BeEF":[["beef-xss","تشغيل السيرفر"],["hook.js","سكربت الربط يتضاف للصفحة الهدف"]],
+"Covenant / Sliver":[["generate","توليد عميل (implant)"],["sessions","عرض الجلسات النشطة"],["use","التحكم في جلسة"]],
+"Volatility":[["imageinfo","تخمين نوع النظام"],["pslist","قائمة العمليات"],["--profile","تحديد نظام التشغيل"],["netscan","اتصالات الشبكة وقت الصورة"]],
+"Foremost":[["-i","ملف أو صورة القرص"],["-o","مجلد الإخراج"],["-t","أنواع ملفات محددة"]],
+"Nmap Scripting Engine (NSE)":[["--script vuln","فحص ثغرات شائعة"],["--script-args","تمرير معطيات للسكربت"],["--script-updatedb","تحديث قاعدة السكربتات"]],
+"Ettercap":[["-T","واجهة نصية"],["-i","الواجهة"],["-M arp:remote","هجوم ARP spoofing"]]
 };
-var cats=["الكل"].concat(D.map(function(x){return x[0]}).filter(function(v,i,a){return a.indexOf(v)===i}));
+var CK="kaliCustomTools";
+function loadCustom(){try{return JSON.parse(localStorage.getItem(CK)||"[]")}catch(e){return []}}
+function saveCustom(arr){try{localStorage.setItem(CK,JSON.stringify(arr))}catch(e){}}
+var custom=loadCustom();
+function allData(){return D.concat(custom.map(function(c){return [c.cat,c.name,c.desc,c.cmd,c.note||"",c.id]}))}
+function getCats(){return ["الكل"].concat(allData().map(function(x){return x[0]}).filter(function(v,i,a){return a.indexOf(v)===i}))}
 var cur="الكل",qEl=document.getElementById("q"),L=document.getElementById("list"),C=document.getElementById("chips");
+var addBtn=document.getElementById("addBtn"),panel=document.getElementById("panel"),catList=document.getElementById("catList");
 function esc(s){return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}
-function chips(){C.innerHTML="";cats.forEach(function(c){var b=document.createElement("button");b.className="chip"+(c===cur?" on":"");b.textContent=c;b.onclick=function(){cur=c;chips();render()};C.appendChild(b)})}
+function chips(){C.innerHTML="";getCats().forEach(function(c){var b=document.createElement("button");b.className="chip"+(c===cur?" on":"");b.textContent=c;b.onclick=function(){cur=c;chips();render()};C.appendChild(b)})}
 function render(){
  var t=qEl.value.trim().toLowerCase(),n=0;L.innerHTML="";
- D.forEach(function(x){
+ allData().forEach(function(x){
   if(cur!=="الكل"&&x[0]!==cur)return;
   if(t&&(x[1]+x[2]+x[3]).toLowerCase().indexOf(t)<0)return;
   n++;
+  var isCustom=!!x[5];
   var d=document.createElement("div");d.className="item";
-  var h='<button class="top"><span class="nm">'+esc(x[1])+'</span><span class="ds">'+esc(x[2])+'</span></button><div class="body">';
+  var h='<button class="top"><span class="nm">'+esc(x[1])+(isCustom?'<span class="badge">أداتك</span>':'')+'</span><span class="ds">'+esc(x[2])+'</span></button><div class="body">';
   x[3].split("\n").forEach(function(c){h+='<div class="cmd"><button class="cp">نسخ</button>'+esc(c)+'</div>'});
   var f=F[x[1]];if(f)h+='<p class="note">الخيارات المهمة:</p><table class="fl">'+f.map(function(r){return '<tr><td>'+esc(r[0])+'</td><td>'+esc(r[1])+'</td></tr>'}).join('')+'</table>';
   if(x[4])h+='<p class="note">💡 '+esc(x[4])+'</p>';
+  if(isCustom)h+='<button class="del" data-id="'+esc(x[5])+'">🗑 حذف الأداة دي</button>';
   h+='</div>';d.innerHTML=h;
   d.querySelector(".top").onclick=function(){d.classList.toggle("open")};
   d.querySelectorAll(".cp").forEach(function(b){b.onclick=function(e){
    var txt=b.parentNode.textContent.replace(/^نسخ/,"");
    try{navigator.clipboard.writeText(txt)}catch(err){}
    b.textContent="تم ✓";setTimeout(function(){b.textContent="نسخ"},1200)}});
+  var del=d.querySelector(".del");if(del)del.onclick=function(ev){
+   ev.stopPropagation();
+   custom=custom.filter(function(c){return c.id!==del.getAttribute("data-id")});
+   saveCustom(custom);chips();render();
+  };
   L.appendChild(d)});
  if(!n)L.innerHTML='<div class="empty">مفيش نتائج</div>';
 }
+function openPanel(){
+ catList.innerHTML=getCats().filter(function(c){return c!=="الكل"}).map(function(c){return '<option value="'+esc(c)+'">'}).join('');
+ panel.classList.add("open");document.getElementById("pName").focus();
+}
+function closePanel(){
+ panel.classList.remove("open");
+ ["pName","pCat","pDesc","pCmd","pNote"].forEach(function(id){document.getElementById(id).value=""});
+}
+addBtn.onclick=function(){panel.classList.contains("open")?closePanel():openPanel()};
+document.getElementById("pCancel").onclick=closePanel;
+document.getElementById("pSave").onclick=function(){
+ var name=document.getElementById("pName").value.trim();
+ var cat=document.getElementById("pCat").value.trim()||"أدواتي";
+ var desc=document.getElementById("pDesc").value.trim();
+ var cmd=document.getElementById("pCmd").value.trim();
+ var note=document.getElementById("pNote").value.trim();
+ if(!name||!cmd){alert("لازم تكتب اسم الأداة والأمر على الأقل");return}
+ custom.push({id:"c"+Date.now(),cat:cat,name:name,desc:desc,cmd:cmd,note:note});
+ saveCustom(custom);
+ closePanel();cur=cat;chips();render();
+};
 qEl.oninput=render;chips();render();
 </script>
 <script>if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}</script>
